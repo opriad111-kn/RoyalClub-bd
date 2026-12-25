@@ -1085,7 +1085,7 @@ export default function DepositPage({ onBack, onOpenAuth }) {
       {/* ------------------------------------------------------------------------- */}
       {/* 8. FIXED STICKY BOTTOM BAR (Screenshot 1, 2, 4 1:1 REPLICA)               */}
       {/* ------------------------------------------------------------------------- */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1C2063] border-t border-[#30358B] px-4 py-3 flex items-center justify-between shadow-2xl">
+      <div className="fixed bottom-0 left-0 right-0 w-full sm:max-w-[420px] mx-auto z-40 bg-[#1C2063] border-t border-[#30358B] px-4 py-3 flex items-center justify-between shadow-2xl">
         <div>
           <span className="text-[10px] text-[#7098C5] block">Recharge Method</span>
           <span className="text-xs font-bold text-white capitalize">{method}</span>
@@ -1107,11 +1107,11 @@ export default function DepositPage({ onBack, onOpenAuth }) {
         </button>
       </div>
 
-      {/* 1:1 Floating Customer Service Robot (Exact frame_018 bottom right) */}
+      {/* 1:1 Floating Customer Service Robot (Anchored inside shell, clears amount buttons) */}
       <button
         onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
         title="Customer Service"
-        className="fixed bottom-20 right-4 z-40 w-12 h-12 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none animate-bounce"
+        className="fixed bottom-20 right-[max(0.5rem,calc(50%-210px+0.5rem))] z-40 w-10 h-10 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none"
       >
         <img 
           src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 

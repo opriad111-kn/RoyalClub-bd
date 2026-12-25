@@ -178,7 +178,7 @@ export default function ActivityPage({ onOpenGift, onOpenAttendance, onOpenWheel
               Today's bonus
             </span>
             <span className="text-xl sm:text-2xl font-black font-mono text-amber-300 tracking-tight block">
-              ৳373.88
+              {(!user || user.username === 'Guest' || user.is_guest) ? '৳0.00' : `৳${Number(user?.today_bonus || 0).toFixed(2)}`}
             </span>
           </div>
 
@@ -187,7 +187,7 @@ export default function ActivityPage({ onOpenGift, onOpenAttendance, onOpenWheel
               Total bonus
             </span>
             <span className="text-xl sm:text-2xl font-black font-mono text-amber-400 tracking-tight block">
-              ৳9,204.78
+              {(!user || user.username === 'Guest' || user.is_guest) ? '৳0.00' : `৳${Number(user?.total_bonus || 0).toFixed(2)}`}
             </span>
           </div>
         </div>

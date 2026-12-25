@@ -121,11 +121,11 @@ export default function WalletPage({ onOpenDeposit, onOpenWithdraw, onOpenAuth }
           {/* Two stats columns: Total Withdrawal Amount & Total deposit amount */}
           <div className="grid grid-cols-2 pt-4 mt-3 border-t border-white/20 text-center text-xs">
             <div>
-              <span className="font-bold font-mono text-sm block">0</span>
+              <span className="font-bold font-mono text-sm block">৳0.00</span>
               <span className="text-[10px] text-white/80 block mt-0.5">Total Withdrawal Amount</span>
             </div>
             <div>
-              <span className="font-bold font-mono text-sm block">0</span>
+              <span className="font-bold font-mono text-sm block">৳0.00</span>
               <span className="text-[10px] text-white/80 block mt-0.5">Total deposit amount</span>
             </div>
           </div>
@@ -270,7 +270,7 @@ export default function WalletPage({ onOpenDeposit, onOpenWithdraw, onOpenAuth }
           <div className="grid grid-cols-2 gap-3 text-center">
             {/* ARGame */}
             <div className="bg-[#1C2063] border border-[#30358B] rounded-2xl p-4 shadow-sm">
-              <span className="text-sm font-bold font-mono text-white block">0.00</span>
+              <span className="text-sm font-bold font-mono text-white block">৳0.00</span>
               <span className="text-xs text-[#7098C5] block mt-1">ARGame</span>
             </div>
 
@@ -288,11 +288,11 @@ export default function WalletPage({ onOpenDeposit, onOpenWithdraw, onOpenAuth }
 
         </div>
 
-        {/* 1:1 Floating Customer Service Robot (Exact frame_026 bottom right) */}
+        {/* 1:1 Floating Customer Service Robot (Anchored inside 420px shell above BottomNav) */}
         <button
           onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
           title="Customer Service"
-          className="fixed bottom-6 right-4 z-40 w-12 h-12 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none animate-bounce"
+          className="fixed bottom-24 right-[max(0.5rem,calc(50%-210px+0.5rem))] z-40 w-10 h-10 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none"
         >
           <img 
             src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 

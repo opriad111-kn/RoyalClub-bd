@@ -1374,7 +1374,7 @@ export function GameProvider({ children }) {
 
     // 3. Anti-Fraud Check & Save in global_platform_settings BOUND_WALLETS
     try {
-      const { data: gSet } = await supabase.from('game_settings').select('*').eq('id', 599).single();
+      const { data: gSet } = await supabase.from('game_settings').select('*').eq('id', 599).maybeSingle();
       let parsed = {};
       if (gSet && gSet.server_provider) {
         parsed = typeof gSet.server_provider === 'string' ? JSON.parse(gSet.server_provider) : gSet.server_provider;

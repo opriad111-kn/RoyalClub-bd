@@ -8,8 +8,8 @@ import { useLanguage } from '../context/LanguageContext';
  * and red-to-blue gradient button that navigates directly to Login (Screenshot 1).
  */
 export default function GuestRewardModal({ isOpen, onClose, onOpenLogin }) {
-  if (!isOpen) return null;
   const { lang } = useLanguage();
+  if (!isOpen) return null;
 
   return (
     <div 

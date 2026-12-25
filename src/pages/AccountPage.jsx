@@ -617,7 +617,7 @@ export default function AccountPage({
               <span className="text-xs font-bold text-white tracking-wide">{lang === 'bn' ? 'নোটিফিকেশন' : 'Notification'}</span>
             </div>
             <div className="flex items-center space-x-2">
-              {(notifications || []).filter(n => !n.isRead).length > 0 && (
+              {user && user.username !== 'Guest' && !user.is_guest && (notifications || []).filter(n => !n.isRead).length > 0 && (
                 <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
                   {(notifications || []).filter(n => !n.isRead).length}
                 </span>
@@ -791,13 +791,22 @@ export default function AccountPage({
         {/* Log Out Pill Button (Matching Screenshot 1)                             */}
         {/* ----------------------------------------------------------------------- */}
         <div className="pt-2">
-          <button
-            onClick={() => setActiveModal('logoutConfirm')}
-            className="w-full py-3 rounded-full border border-[#30358B] bg-transparent text-[#7098C5] flex items-center justify-center space-x-2 font-semibold text-xs active:scale-98 transition hover:border-[#629EFF] hover:text-white cursor-pointer shadow-sm"
-          >
-            <KhelvIcon name="logout" className="w-4 h-4 text-[#7098C5]" />
-            <span>{lang === 'bn' ? 'লগআউট' : 'Log out'}</span>
-          </button>
+          {(!user || user.username === 'Guest' || user.is_guest) ? (
+            <button
+              onClick={() => onOpenAuth && onOpenAuth('login')}
+              className="w-full py-3 rounded-full bg-gradient-to-r from-[#E92A23] to-[#1374EC] text-white flex items-center justify-center space-x-2 font-black text-xs active:scale-98 transition hover:brightness-110 cursor-pointer shadow-lg"
+            >
+              <span>{lang === 'bn' ? 'লগইন / রেজিস্টার করুন' : 'Log in / Register'}</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setActiveModal('logoutConfirm')}
+              className="w-full py-3 rounded-full border border-[#30358B] bg-transparent text-[#7098C5] flex items-center justify-center space-x-2 font-semibold text-xs active:scale-98 transition hover:border-[#629EFF] hover:text-white cursor-pointer shadow-sm"
+            >
+              <KhelvIcon name="logout" className="w-4 h-4 text-[#7098C5]" />
+              <span>{lang === 'bn' ? 'লগআউট' : 'Log out'}</span>
+            </button>
+          )}
         </div>
 
       </div>
@@ -2555,7 +2564,7 @@ export default function AccountPage({
       <button
         onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
         title="Customer Service"
-        className="fixed bottom-20 right-4 z-40 w-12 h-12 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none animate-bounce"
+        className="fixed bottom-24 right-[max(0.5rem,calc(50%-210px+0.5rem))] z-40 w-10 h-10 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none"
       >
         <img 
           src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 

@@ -112,6 +112,10 @@ export default function HomePage({
   const [lotteryPage, setLotteryPage] = useState(0);
   const [originalPage, setOriginalPage] = useState(0);
 
+  // Full-grid view when user clicks "All" or a category tab without a dedicated carousel section
+  const [viewAllCategory, setViewAllCategory] = useState(null);
+  const [showFloatingActions, setShowFloatingActions] = useState(true);
+
   // First Deposit Bonus Welcome Popup (Exact APK Match)
   const [showWelcomeBonus, setShowWelcomeBonus] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -119,6 +123,21 @@ export default function HomePage({
     }
     return true;
   });
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' || e.keyCode === 27) {
+        if (showWelcomeBonus) {
+          setShowWelcomeBonus(false);
+          sessionStorage.setItem('royalclub_bonus_closed', 'true');
+        } else if (showNotice) {
+          setShowNotice(false);
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [showWelcomeBonus, showNotice]);
 
   // Authentic APK Carousel Banners
   const banners = [
@@ -542,31 +561,35 @@ export default function HomePage({
       ? 'text-purple-300 border-purple-400/40 bg-black/85' 
       : 'text-amber-300 border-amber-400/40 bg-black/85';
 
+    const isLandscapeArt = (game.image || '').includes('act_chicken_road');
+
     return (
-      <div
+      <button
+        type="button"
         key={`${game.id}-${game.title}-${idx}`}
+        aria-label={game.title}
         onClick={() => onOpenGame(game.id)}
-        className="relative aspect-[37/50] w-full rounded-2xl overflow-hidden cursor-pointer active:scale-95 transition group bg-gradient-to-b from-[#182046] to-[#0e1330] border border-[#2b3575]/60 shadow-md flex flex-col justify-between select-none"
+        className="relative aspect-[37/50] w-full rounded-2xl overflow-hidden cursor-pointer active:scale-95 transition group bg-gradient-to-b from-[#182046] to-[#0e1330] border border-[#2b3575]/60 shadow-md flex flex-col justify-between select-none text-left p-0"
       >
         {/* Studio Official Watermark Badge Top Right */}
         {game.provider && (
-          <div className={`absolute top-1.5 right-1.5 border text-[7.5px] font-black px-1.5 py-0.2 rounded shadow-sm z-10 uppercase tracking-wider backdrop-blur-xs ${badgeColor}`}>
+          <div className={`absolute top-1.5 right-1.5 border text-[7.5px] font-black px-1.5 py-0.2 rounded shadow-sm z-10 uppercase tracking-wider backdrop-blur-xs pointer-events-none ${badgeColor}`}>
             {game.provider}
           </div>
         )}
 
         {/* High-Res 3D Artwork Poster */}
-        <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
+        <div className={`w-full h-full flex items-center justify-center overflow-hidden pointer-events-none ${isLandscapeArt ? 'p-0' : 'p-1'}`}>
           <img 
             src={game.image} 
-            alt={game.title} 
-            className="w-full h-full object-contain group-hover:scale-108 transition duration-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] pointer-events-none" 
+            alt="" 
+            className={`w-full h-full ${isLandscapeArt ? 'object-cover object-center' : 'object-contain'} group-hover:scale-108 transition duration-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] pointer-events-none`} 
             loading="lazy"
           />
         </div>
 
         {/* Bottom Title Bar */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent py-1.5 px-1 text-center pointer-events-none">
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent py-1.5 px-1 text-center pointer-events-none">
           <span className="text-white font-black text-[9px] tracking-tight block truncate uppercase drop-shadow-sm">
             {game.title}
           </span>
@@ -580,7 +603,7 @@ export default function HomePage({
             </span>
           </div>
         )}
-      </div>
+      </button>
     );
   };
 
@@ -709,33 +732,36 @@ export default function HomePage({
           onClick={() => setShowNotice(true)}
           className="ml-2 bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white text-[11px] font-black px-3.5 py-1 rounded-full shrink-0 shadow-sm transition active:scale-95 cursor-pointer"
         >
-          Detail
+          {lang === 'bn' ? 'বিস্তারিত' : 'Detail'}
         </button>
       </div>
 
       {/* 3. Official KhelV 8-Category Horizontal Scrollable Bar (Requested in video part 4) */}
       <div className="flex items-center space-x-2.5 overflow-x-auto scrollbar-none px-1 py-1.5 snap-x">
         {[
-          { id: 'Popular', label: 'Popular', icon: '/assets/official_khelv/cat_3d_popular.png' },
-          { id: 'Slots', label: 'Slots', icon: '/assets/official_khelv/cat_3d_slot.png' },
-          { id: 'Lottery', label: 'Lottery', icon: '/assets/official_khelv/cat_3d_lottery.png' },
-          { id: 'Original', label: 'Original', icon: '/assets/official_khelv/cat_3d_flash.png' },
-          { id: 'Casino', label: 'Casino', icon: '/assets/official_khelv/cat_3d_video.png' },
-          { id: 'Fishing', label: 'Fishing', icon: '/assets/official_khelv/cat_3d_fish.png' },
-          { id: 'Sports', label: 'Sports', icon: '/assets/official_khelv/cat_3d_sport.png' },
-          { id: 'Rummy', label: 'Chess/Cards', icon: '/assets/official_khelv/cat_3d_chess.png' },
+          { id: 'Popular', label: lang === 'bn' ? 'জনপ্রিয়' : 'Popular', icon: '/assets/official_khelv/cat_3d_popular.png' },
+          { id: 'Slots', label: lang === 'bn' ? 'স্লটস' : 'Slots', icon: '/assets/official_khelv/cat_3d_slot.png' },
+          { id: 'Lottery', label: lang === 'bn' ? 'লটারি' : 'Lottery', icon: '/assets/official_khelv/cat_3d_lottery.png' },
+          { id: 'Original', label: lang === 'bn' ? 'অরিজিনাল' : 'Original', icon: '/assets/official_khelv/cat_3d_flash.png' },
+          { id: 'Casino', label: lang === 'bn' ? 'ক্যাসিনো' : 'Casino', icon: '/assets/official_khelv/cat_3d_video.png' },
+          { id: 'Fishing', label: lang === 'bn' ? 'ফিশিং' : 'Fishing', icon: '/assets/official_khelv/cat_3d_fish.png' },
+          { id: 'Sports', label: lang === 'bn' ? 'স্পোর্টস' : 'Sports', icon: '/assets/official_khelv/cat_3d_sport.png' },
+          { id: 'Rummy', label: lang === 'bn' ? 'কার্ডস' : 'Chess/Cards', icon: '/assets/official_khelv/cat_3d_chess.png' },
         ].map(cat => {
-          const isActive = selectedCategory === cat.id;
+          const isActive = (viewAllCategory || selectedCategory) === cat.id;
           return (
             <button
               key={cat.id}
+              type="button"
               onClick={() => {
                 setSelectedCategory(cat.id);
                 setSearchQuery('');
-                const targetId = cat.id === 'Casino' || cat.id === 'Fishing' || cat.id === 'Sports' || cat.id === 'Rummy'
-                  ? 'section-slots'
-                  : `section-${cat.id.toLowerCase()}`;
-                const el = document.getElementById(targetId);
+                if (['Casino', 'Fishing', 'Sports', 'Rummy'].includes(cat.id)) {
+                  setViewAllCategory(cat.id);
+                  return;
+                }
+                setViewAllCategory(null);
+                const el = document.getElementById(`section-${cat.id.toLowerCase()}`);
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
               className="flex flex-col items-center justify-center p-1 transition cursor-pointer group active:scale-95 shrink-0 snap-start"
@@ -760,9 +786,53 @@ export default function HomePage({
       {searchResults ? (
         <div className="space-y-2">
           <div className="px-2 text-xs font-bold text-amber-300">
-            অনুসন্ধান ফলাফল: {searchResults.length} টি গেম পাওয়া গেছে
+            {lang === 'bn' ? `অনুসন্ধান ফলাফল: ${searchResults.length} টি গেম পাওয়া গেছে` : `Search results: ${searchResults.length} games found`}
           </div>
           {renderGameGrid(searchResults)}
+        </div>
+      ) : viewAllCategory ? (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-black text-amber-300 uppercase tracking-wide">
+              {viewAllCategory} ({
+                (viewAllCategory === 'Popular' ? popularGamesList
+                  : viewAllCategory === 'Slots' ? slotsGamesList
+                  : viewAllCategory === 'Lottery' ? lotteryGamesList
+                  : viewAllCategory === 'Original' ? originalGamesList
+                  : allAvailableGames.filter((g, i, arr) => arr.findIndex(x => x.id === g.id) === i && (
+                      viewAllCategory === 'Fishing' ? /fish|fishing/i.test(g.id + ' ' + g.title)
+                      : viewAllCategory === 'Sports' ? /moto|race|box|crash|aviator|jet|space|tier/i.test(g.id + ' ' + g.title)
+                      : viewAllCategory === 'Casino' ? /wingo|k3|5d|crazy|dice|wheel|roulette|mega|monopoly/i.test(g.id + ' ' + g.title)
+                      : viewAllCategory === 'Rummy' ? /ace|mahjong|777|king|ox|tiger/i.test(g.id + ' ' + g.title)
+                      : true
+                    ))).length
+              })
+            </h3>
+            <button
+              type="button"
+              onClick={() => setViewAllCategory(null)}
+              className="px-3 py-1 rounded-full bg-[#182046] border border-blue-900/60 text-xs font-bold text-slate-200 hover:text-white cursor-pointer"
+            >
+              {lang === 'bn' ? '← সব সেকশন' : '← Back'}
+            </button>
+          </div>
+          {renderGameGrid(
+            viewAllCategory === 'Popular' ? popularGamesList
+              : viewAllCategory === 'Slots' ? slotsGamesList
+              : viewAllCategory === 'Lottery' ? lotteryGamesList
+              : viewAllCategory === 'Original' ? originalGamesList
+              : (() => {
+                  const uniqueAll = allAvailableGames.filter((g, i, arr) => arr.findIndex(x => x.id === g.id) === i);
+                  const filtered = uniqueAll.filter(g => (
+                    viewAllCategory === 'Fishing' ? /fish|fishing/i.test(g.id + ' ' + g.title)
+                    : viewAllCategory === 'Sports' ? /moto|race|box|crash|aviator|jet|space|tier/i.test(g.id + ' ' + g.title)
+                    : viewAllCategory === 'Casino' ? /wingo|k3|5d|crazy|dice|wheel|roulette|mega|monopoly/i.test(g.id + ' ' + g.title)
+                    : viewAllCategory === 'Rummy' ? /ace|mahjong|777|king|ox|tiger/i.test(g.id + ' ' + g.title)
+                    : true
+                  ));
+                  return filtered.length > 0 ? filtered : uniqueAll.slice(0, 6);
+                })()
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -770,10 +840,10 @@ export default function HomePage({
           {/* SECTION 1: POPULAR */}
           <div id="section-popular">
             {renderSectionHeader(
-              'Popular',
+              lang === 'bn' ? 'জনপ্রিয়' : 'Popular',
               () => popularSwiperRef.current?.slidePrev(),
               () => popularSwiperRef.current?.slideNext(),
-              () => setSelectedCategory('Popular')
+              () => setViewAllCategory('Popular')
             )}
             {renderGameSwiper(popularGamesList, popularSwiperRef)}
           </div>
@@ -781,10 +851,10 @@ export default function HomePage({
           {/* SECTION 2: SLOTS */}
           <div id="section-slots">
             {renderSectionHeader(
-              'Slots',
+              lang === 'bn' ? 'স্লটস' : 'Slots',
               () => slotsSwiperRef.current?.slidePrev(),
               () => slotsSwiperRef.current?.slideNext(),
-              () => setSelectedCategory('Slots')
+              () => setViewAllCategory('Slots')
             )}
             {renderGameSwiper(slotsGamesList, slotsSwiperRef)}
           </div>
@@ -792,10 +862,10 @@ export default function HomePage({
           {/* SECTION 3: LOTTERY */}
           <div id="section-lottery">
             {renderSectionHeader(
-              'Lottery',
+              lang === 'bn' ? 'লটারি' : 'Lottery',
               () => lotterySwiperRef.current?.slidePrev(),
               () => lotterySwiperRef.current?.slideNext(),
-              () => setSelectedCategory('Lottery')
+              () => setViewAllCategory('Lottery')
             )}
             {renderGameSwiper(lotteryGamesList, lotterySwiperRef)}
           </div>
@@ -803,10 +873,10 @@ export default function HomePage({
           {/* SECTION 4: ORIGINAL / FLASH */}
           <div id="section-original">
             {renderSectionHeader(
-              'Original',
+              lang === 'bn' ? 'অরিজিনাল' : 'Original',
               () => originalSwiperRef.current?.slidePrev(),
               () => originalSwiperRef.current?.slideNext(),
-              () => setSelectedCategory('Original')
+              () => setViewAllCategory('Original')
             )}
             {renderGameSwiper(originalGamesList, originalSwiperRef)}
           </div>
@@ -837,7 +907,7 @@ export default function HomePage({
               style={{ backgroundImage: `url('/assets/official_khelv/sectionTitleBg.png')` }}
             >
               <span className="font-black text-sm text-white tracking-wide uppercase drop-shadow-sm pr-3">
-                Winning information
+                {lang === 'bn' ? 'বিজয়ীদের তথ্য' : 'Winning information'}
               </span>
             </div>
 
@@ -885,7 +955,7 @@ export default function HomePage({
               style={{ backgroundImage: `url('/assets/official_khelv/sectionTitleBg.png')` }}
             >
               <span className="font-black text-sm text-white tracking-wide uppercase drop-shadow-sm pr-3">
-                Today's Earning Chart
+                {lang === 'bn' ? 'আজকের আয়ের তালিকা' : "Today's Earning Chart"}
               </span>
             </div>
 
@@ -903,13 +973,13 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden border-2 border-cyan-200/80 shadow-[0_0_12px_rgba(34,211,238,0.4)]"
                   style={{ left: '23.8%', top: '41.8%', width: '16.5%', height: '15.5%' }}
                 >
-                  <img src="/assets/official_khelv/1-Cz2mt-nl.png" alt="Rank 2" className="w-full h-full object-cover" />
+                  <img src="/assets/official_khelv/1-27ESYDeX.png" alt="Rank 2" className="w-full h-full object-cover" />
                 </div>
                 <div 
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none w-[28%]"
                   style={{ left: '23.8%', top: '53.5%' }}
                 >
-                  <span className="text-[10px] sm:text-[11px] font-bold text-slate-100 tracking-tight block truncate drop-shadow">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-white bg-slate-950/75 px-1.5 py-0.5 rounded-full tracking-tight inline-block max-w-full truncate shadow">
                     Mem***KPD
                   </span>
                 </div>
@@ -917,7 +987,7 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none"
                   style={{ left: '23.8%', top: '63.5%' }}
                 >
-                  <span className="text-xl sm:text-2xl font-black text-white italic drop-shadow-md tracking-tighter">
+                  <span className="text-xl sm:text-2xl font-black text-white italic [text-shadow:0_2px_6px_rgba(0,0,0,0.9)] tracking-tighter">
                     2<span className="text-[11px] sm:text-xs not-italic font-bold ml-0.5">nd</span>
                   </span>
                 </div>
@@ -925,7 +995,7 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none w-[30%]"
                   style={{ left: '23.8%', top: '70.5%' }}
                 >
-                  <span className="text-[10px] sm:text-[11px] font-extrabold text-white font-mono tracking-tight drop-shadow">
+                  <span className="text-[9.5px] sm:text-[10.5px] font-extrabold text-cyan-100 bg-slate-950/70 px-1.5 py-0.5 rounded-full font-mono tracking-tight shadow">
                     ৳58,879,576
                   </span>
                 </div>
@@ -941,7 +1011,7 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none w-[32%]"
                   style={{ left: '50%', top: '48.2%' }}
                 >
-                  <span className="text-[11px] sm:text-xs font-black text-slate-950 tracking-tight block truncate drop-shadow-xs">
+                  <span className="text-[10px] sm:text-[11px] font-black text-amber-200 bg-slate-950/80 px-2 py-0.5 rounded-full tracking-tight inline-block max-w-full truncate shadow">
                     Mem***K84
                   </span>
                 </div>
@@ -949,7 +1019,7 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none"
                   style={{ left: '50%', top: '59.5%' }}
                 >
-                  <span className="text-2xl sm:text-3xl font-black text-white italic drop-shadow-md tracking-tighter">
+                  <span className="text-2xl sm:text-3xl font-black text-white italic [text-shadow:0_2px_8px_rgba(0,0,0,0.95)] tracking-tighter">
                     1<span className="text-xs sm:text-sm not-italic font-bold ml-0.5">st</span>
                   </span>
                 </div>
@@ -957,7 +1027,7 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none w-[35%]"
                   style={{ left: '50%', top: '67.5%' }}
                 >
-                  <span className="text-[11px] sm:text-xs font-black text-[#F5BE00] font-mono tracking-tight drop-shadow">
+                  <span className="text-[10px] sm:text-[11px] font-black text-[#F5BE00] bg-slate-950/75 px-2 py-0.5 rounded-full font-mono tracking-tight shadow">
                     ৳295,671,559
                   </span>
                 </div>
@@ -967,13 +1037,13 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full overflow-hidden border-2 border-amber-500/80 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
                   style={{ left: '76.2%', top: '41.8%', width: '16.5%', height: '15.5%' }}
                 >
-                  <img src="/assets/official_khelv/1-Cz2mt-nl.png" alt="Rank 3" className="w-full h-full object-cover" />
+                  <img src="/assets/official_khelv/0-BG6QPOmD.png" alt="Rank 3" className="w-full h-full object-cover" />
                 </div>
                 <div 
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none w-[28%]"
                   style={{ left: '76.2%', top: '53.5%' }}
                 >
-                  <span className="text-[10px] sm:text-[11px] font-bold text-amber-100 tracking-tight block truncate drop-shadow">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-amber-100 bg-slate-950/75 px-1.5 py-0.5 rounded-full tracking-tight inline-block max-w-full truncate shadow">
                     Mem***LHM
                   </span>
                 </div>
@@ -981,7 +1051,7 @@ export default function HomePage({
                   className="absolute -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none"
                   style={{ left: '76.2%', top: '63.5%' }}
                 >
-                  <span className="text-xl sm:text-2xl font-black text-white italic drop-shadow-md tracking-tighter">
+                  <span className="text-xl sm:text-2xl font-black text-white italic [text-shadow:0_2px_6px_rgba(0,0,0,0.9)] tracking-tighter">
                     3<span className="text-[11px] sm:text-xs not-italic font-bold ml-0.5">rd</span>
                   </span>
                 </div>
@@ -1077,85 +1147,103 @@ export default function HomePage({
         </div>
       )}
 
-      {/* 5. FLOATING RIGHT ACTION STACK (Authentic KhelV 3D Icons, Zero Duplicate) */}
+      {/* 5. FLOATING RIGHT ACTION STACK (Anchored inside 420px app shell with collapse toggle) */}
       <aside 
         aria-label="Floating Actions" 
-        className="fixed right-1.5 bottom-24 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:right-4 md:right-6 lg:right-8 z-40 flex flex-col space-y-1.5 sm:space-y-3 pointer-events-auto"
+        className="fixed right-[max(0.4rem,calc(50%-210px+0.4rem))] bottom-[148px] z-40 flex flex-col items-end space-y-1.5 pointer-events-auto"
       >
-        {/* 1. Gift Box */}
         <button
-          onClick={() => onOpenGift && onOpenGift()}
-          title="Daily Gift Code"
-          className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
+          type="button"
+          onClick={() => setShowFloatingActions(v => !v)}
+          aria-label={showFloatingActions ? 'Hide quick actions' : 'Show quick actions'}
+          className="w-6 h-6 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-300 flex items-center justify-center text-[10px] font-black shadow-md cursor-pointer"
         >
-          <img 
-            src="/assets/official_khelv/gift-CowApwMN.png" 
-            alt="Gift" 
-            className="w-full h-full object-contain animate-bounce"
-          />
+          {showFloatingActions ? '×' : '⚡'}
         </button>
 
-        {/* 2. Lucky Turntable Spin Wheel */}
-        <button
-          onClick={() => onOpenWheel && onOpenWheel()}
-          title="Lucky Wheel"
-          className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
-        >
-          <img 
-            src="/assets/official_khelv/turntable_icon-BEB6XBBJ.png" 
-            alt="Lucky Wheel" 
-            className="w-full h-full object-contain"
-          />
-        </button>
+        {showFloatingActions && (
+          <div className="flex flex-col space-y-1.5">
+            {/* 1. Gift Box */}
+            <button
+              type="button"
+              onClick={() => onOpenGift && onOpenGift()}
+              title="Daily Gift Code"
+              className="w-9 h-9 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
+            >
+              <img 
+                src="/assets/official_khelv/gift-CowApwMN.png" 
+                alt="Gift" 
+                className="w-full h-full object-contain animate-bounce"
+              />
+            </button>
 
-        {/* 3. Telegram Airplane */}
-        <button
-          onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
-          title="Official Telegram"
-          className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
-        >
-          <img 
-            src="/assets/official_khelv/telegram-i-2nefHz.png" 
-            alt="Telegram" 
-            className="w-full h-full object-contain"
-          />
-        </button>
+            {/* 2. Lucky Turntable Spin Wheel */}
+            <button
+              type="button"
+              onClick={() => onOpenWheel && onOpenWheel()}
+              title="Lucky Wheel"
+              className="w-9 h-9 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
+            >
+              <img 
+                src="/assets/official_khelv/turntable_icon-BEB6XBBJ.png" 
+                alt="Lucky Wheel" 
+                className="w-full h-full object-contain"
+              />
+            </button>
 
-        {/* 4. VIP Rewards */}
-        <button
-          onClick={() => onOpenPartnerReward && onOpenPartnerReward()}
-          title="VIP Rewards"
-          className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
-        >
-          <img 
-            src="/assets/official_khelv/crown1-CW-EnqsM.png" 
-            alt="VIP" 
-            className="w-full h-full object-contain"
-          />
-        </button>
+            {/* 3. Telegram Airplane */}
+            <button
+              type="button"
+              onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
+              title="Official Telegram"
+              className="w-9 h-9 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
+            >
+              <img 
+                src="/assets/official_khelv/telegram-i-2nefHz.png" 
+                alt="Telegram" 
+                className="w-full h-full object-contain"
+              />
+            </button>
 
-        {/* 5. Customer Service Robot */}
-        <button
-          onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
-          title="Customer Service"
-          className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
-        >
-          <img 
-            src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 
-            alt="Customer Support" 
-            className="w-full h-full object-contain"
-          />
-        </button>
+            {/* 4. VIP Rewards */}
+            <button
+              type="button"
+              onClick={() => onOpenPartnerReward && onOpenPartnerReward()}
+              title="VIP Rewards"
+              className="w-9 h-9 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
+            >
+              <img 
+                src="/assets/official_khelv/crown1-CW-EnqsM.png" 
+                alt="VIP" 
+                className="w-full h-full object-contain"
+              />
+            </button>
+
+            {/* 5. Customer Service Robot */}
+            <button
+              type="button"
+              onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
+              title="Customer Service"
+              className="w-9 h-9 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-xl hover:scale-105 outline-none"
+            >
+              <img 
+                src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 
+                alt="Customer Support" 
+                className="w-full h-full object-contain"
+              />
+            </button>
+          </div>
+        )}
       </aside>
 
-      {/* 6. Floating "Get ৳17 / Add to Desktop" Pill (1:1 Replica of Screenshot 1) */}
+      {/* 6. Floating "Get ৳17 / Add to Desktop" Pill (Clears BottomNav + raised diamond on all viewports) */}
       {showDesktopWidget && (
-        <aside aria-label="Desktop Download" className="fixed bottom-[86px] sm:bottom-6 left-1/2 -translate-x-1/2 z-30 w-[86%] max-w-[310px] pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <aside aria-label="Desktop Download" className="fixed bottom-[106px] left-1/2 -translate-x-1/2 z-30 w-[86%] max-w-[310px] pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div 
             onClick={() => {
               if (typeof window !== 'undefined') {
                 const event = new CustomEvent('royalclub_show_toast', { 
-                  detail: { message: "ব্রাউজার মেনু থেকে 'Add to Home screen' বা 'Install' সিলেক্ট করে ৳১৭ বোনাস নিন!" } 
+                  detail: { message: lang === 'bn' ? "ব্রাউজার মেনু থেকে 'Add to Home screen' বা 'Install' সিলেক্ট করে ৳১৭ বোনাস নিন!" : "Select 'Add to Home screen' or 'Install' in your browser menu to claim ৳17!" } 
                 });
                 window.dispatchEvent(event);
               }
@@ -1168,8 +1256,12 @@ export default function HomePage({
                 <span className="text-xs font-black text-amber-400">👑</span>
               </div>
               <div className="flex flex-col text-left leading-tight">
-                <span className="text-[#facc15] font-black text-xs tracking-tight drop-shadow-xs">Get ৳17</span>
-                <span className="text-white font-bold text-[10px] tracking-wide">Add to Desktop</span>
+                <span className="text-[#facc15] font-black text-xs tracking-tight drop-shadow-xs">
+                  {lang === 'bn' ? '৳১৭ পান' : 'Get ৳17'}
+                </span>
+                <span className="text-white font-bold text-[10px] tracking-wide">
+                  {lang === 'bn' ? 'হোম স্ক্রিনে যোগ করুন' : 'Add to Desktop'}
+                </span>
               </div>
             </div>
 
@@ -1193,16 +1285,29 @@ export default function HomePage({
 
       {/* 7. FIRST DEPOSIT BONUS WELCOME POPUP DIALOG */}
       {showWelcomeBonus && (
-        <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="relative w-full max-w-[360px] rounded-3xl overflow-hidden shadow-2xl border border-blue-500/50 bg-[#0d142d] animate-in zoom-in-95 duration-200">
+        <div
+          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3"
+          onClick={() => {
+            setShowWelcomeBonus(false);
+            sessionStorage.setItem('royalclub_bonus_closed', 'true');
+          }}
+        >
+          <div
+            className="relative w-full max-w-[360px] rounded-3xl overflow-hidden shadow-2xl border border-blue-500/50 bg-[#0d142d] animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             {/* Red Top Bar */}
             <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 px-4 py-2.5 flex items-center justify-between text-white shadow-md">
               <div className="flex items-center space-x-1.5">
                 <span className="text-amber-300 text-sm">⭐</span>
-                <span className="font-black text-xs uppercase tracking-wide">Welcome Bonus Up to ৳10,000</span>
+                <span className="font-black text-xs uppercase tracking-wide">
+                  {lang === 'bn' ? 'ওয়েলকাম বোনাস সর্বোচ্চ ৳১০,০০০' : 'Welcome Bonus Up to ৳10,000'}
+                </span>
               </div>
               <button 
+                type="button"
+                aria-label="Close welcome bonus"
                 onClick={() => {
                   setShowWelcomeBonus(false);
                   sessionStorage.setItem('royalclub_bonus_closed', 'true');
@@ -1216,7 +1321,9 @@ export default function HomePage({
             {/* Official Announcement Strip */}
             <div className="bg-[#090e24] px-3 py-2 border-b border-slate-800 text-center">
               <span className="text-[9.5px] font-bold text-slate-300 block uppercase tracking-wider">
-                FOLLOW OUR OFFICIAL CHANNEL FOR THE LATEST NEWS & UPDATES
+                {lang === 'bn'
+                  ? 'সর্বশেষ আপডেট ও গিফট কোডের জন্য আমাদের অফিসিয়াল চ্যানেলে যুক্ত হোন'
+                  : 'FOLLOW OUR OFFICIAL CHANNEL FOR THE LATEST NEWS & UPDATES'}
               </span>
               <a 
                 href="https://t.me/ROYALCLUB_Support" 
@@ -1224,7 +1331,7 @@ export default function HomePage({
                 rel="noreferrer"
                 className="text-[9.5px] font-mono text-cyan-400 hover:underline flex items-center justify-center space-x-1 mt-0.5 font-bold"
               >
-                <span>ROYAL CLUB OFFICIAL TELEGRAM</span>
+                <span>{lang === 'bn' ? 'রয়েল ক্লাব অফিসিয়াল টেলিগ্রাম' : 'ROYAL CLUB OFFICIAL TELEGRAM'}</span>
                 <ExternalLink className="w-2.5 h-2.5" />
               </a>
             </div>
@@ -1244,8 +1351,8 @@ export default function HomePage({
               {/* Tiered Deposit Reward Table */}
               <div className="rounded-xl border border-slate-800 bg-[#070b1a] overflow-hidden">
                 <div className="grid grid-cols-2 bg-slate-900/80 px-3 py-1.5 text-[10px] font-bold text-slate-400 border-b border-slate-800 text-center uppercase tracking-wider">
-                  <span>ডিপোজিট পরিমাণ</span>
-                  <span>বোনাস রিওয়ার্ড</span>
+                  <span>{lang === 'bn' ? 'ডিপোজিট পরিমাণ' : 'Deposit Amount'}</span>
+                  <span>{lang === 'bn' ? 'বোনাস রিওয়ার্ড' : 'Bonus Reward'}</span>
                 </div>
                 <div className="divide-y divide-slate-800/60 font-mono text-xs">
                   {[
@@ -1269,6 +1376,7 @@ export default function HomePage({
 
               {/* Confirm / Deposit Button */}
               <button
+                type="button"
                 onClick={() => {
                   setShowWelcomeBonus(false);
                   sessionStorage.setItem('royalclub_bonus_closed', 'true');
@@ -1277,7 +1385,7 @@ export default function HomePage({
                 }}
                 className="w-full py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-blue-600 hover:brightness-110 text-white font-black text-sm shadow-xl transition active:scale-95 cursor-pointer uppercase tracking-wider"
               >
-                Confirm / রিচার্জ করুন
+                {lang === 'bn' ? 'নিশ্চিত করুন / রিচার্জ করুন' : 'Confirm / Deposit Now'}
               </button>
 
             </div>

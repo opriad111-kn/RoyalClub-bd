@@ -54,10 +54,11 @@ export default function PromotionPage({ onOpenAuth }) {
               setSubordinateModalOpen(true);
             }
           }}
-          className="p-1 text-slate-300 hover:text-white transition active:scale-95 cursor-pointer"
+          className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-white flex items-center space-x-1 transition active:scale-95 cursor-pointer"
           title="Subordinates Data"
         >
-          <KhelvIcon name="subordinate" className="w-5 h-5 text-white" />
+          <span>👥</span>
+          <span>Data</span>
         </button>
       </div>
 
@@ -65,8 +66,8 @@ export default function PromotionPage({ onOpenAuth }) {
       {isGuest ? (
         /* GUEST STATE (Exact KhelV promotionGuest) */
         <div 
-          className="relative px-3.5 pt-4 pb-6 bg-cover bg-center"
-          style={{ backgroundImage: `url('/assets/official_khelv/promotionbg.png')` }}
+          className="relative px-3.5 pt-4 pb-6 bg-cover bg-center bg-gradient-to-b from-[#1a2257] to-[#14122E]"
+          style={{ backgroundImage: `linear-gradient(to bottom, rgba(20,18,46,0.65), rgba(20,18,46,0.92)), url('/assets/official_khelv/promotionbg.png')` }}
         >
           <div className="bg-[#0f1730] rounded-2xl p-5 border border-slate-800/80 shadow-2xl text-center space-y-3">
             <div className="w-14 h-14 rounded-full bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 flex items-center justify-center mx-auto shadow-lg">
@@ -595,7 +596,7 @@ export default function PromotionPage({ onOpenAuth }) {
       <button
         onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
         title="Customer Service"
-        className="fixed bottom-20 right-4 z-40 w-12 h-12 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none animate-bounce"
+        className="fixed bottom-24 right-[max(0.5rem,calc(50%-210px+0.5rem))] z-40 w-10 h-10 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none"
       >
         <img 
           src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 

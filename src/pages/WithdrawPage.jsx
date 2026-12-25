@@ -40,25 +40,32 @@ export default function WithdrawPage({ onBack, onOpenAuth }) {
   const feeAmount = (numAmount * feePercent) / 100;
   const netReceive = Math.max(0, numAmount - feeAmount);
 
-  const rawReqTurnover = liveRequiredTurnover !== null 
+  const isGuest = !user || user.username === 'Guest' || user.is_guest;
+
+  const rawReqTurnover = isGuest
+    ? 0
+    : liveRequiredTurnover !== null 
     ? liveRequiredTurnover 
-    : Number(safeUser?.required_turnover !== undefined ? safeUser.required_turnover : (safeUser?.turnover_required || 17));
+    : Number(safeUser?.required_turnover !== undefined ? safeUser.required_turnover : (safeUser?.turnover_required || 0));
   
   const reqTurnover = rawReqTurnover;
-  const compTurnover = Math.max(
-    liveTurnover !== null ? liveTurnover : 0,
-    Number(safeUser?.current_turnover !== undefined ? safeUser.current_turnover : 0),
-    Number(safeUser?.turnover_completed !== undefined ? safeUser.turnover_completed : 0)
-  );
+  const compTurnover = isGuest
+    ? 0
+    : Math.max(
+        liveTurnover !== null ? liveTurnover : 0,
+        Number(safeUser?.current_turnover !== undefined ? safeUser.current_turnover : 0),
+        Number(safeUser?.turnover_completed !== undefined ? safeUser.turnover_completed : 0)
+      );
   const turnoverRemaining = Math.max(0, reqTurnover - compTurnover);
 
-  // Live real-time turnover & balance listener
+  // Live real-time turnover & balance listener (only for authenticated users)
   const fetchLiveTurnover = useCallback(async () => {
+    if (isGuest) return;
     if (!safeUser?.id && !safeUser?.uid) return;
     try {
       const q = safeUser.id
-        ? supabase.from('users').select('current_turnover, required_turnover, balance').eq('id', safeUser.id).single()
-        : supabase.from('users').select('current_turnover, required_turnover, balance').eq('uid', String(safeUser.uid)).single();
+        ? supabase.from('users').select('current_turnover, required_turnover, balance').eq('id', safeUser.id).maybeSingle()
+        : supabase.from('users').select('current_turnover, required_turnover, balance').eq('uid', String(safeUser.uid)).maybeSingle();
       const { data } = await q;
       if (data) {
         if (data.current_turnover !== undefined && data.current_turnover !== null) {
@@ -74,7 +81,7 @@ export default function WithdrawPage({ onBack, onOpenAuth }) {
     } catch (e) {
       console.warn('fetchLiveTurnover notice:', e);
     }
-  }, [safeUser?.id, safeUser?.uid]);
+  }, [isGuest, safeUser?.id, safeUser?.uid]);
 
   useEffect(() => {
     fetchLiveTurnover();
@@ -358,7 +365,7 @@ export default function WithdrawPage({ onBack, onOpenAuth }) {
               </p>
               <p className="flex items-start space-x-2">
                 <span className="text-[#30358B] text-xs">◆</span>
-                <span>Inday Remaining Withdrawal Times <b className="text-[#FD565C] font-mono">{remainingWithdrawalsToday}</b></span>
+                <span>Today's Remaining Withdrawal Times <b className="text-[#FD565C] font-mono">{remainingWithdrawalsToday}</b></span>
               </p>
               <p className="flex items-start space-x-2">
                 <span className="text-[#30358B] text-xs">◆</span>
@@ -421,7 +428,7 @@ export default function WithdrawPage({ onBack, onOpenAuth }) {
         <button
           onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
           title="Customer Service"
-          className="fixed bottom-6 right-4 z-40 w-12 h-12 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none animate-bounce"
+          className="fixed bottom-6 right-[max(0.5rem,calc(50%-210px+0.5rem))] z-40 w-10 h-10 flex items-center justify-center transition active:scale-90 cursor-pointer drop-shadow-2xl hover:scale-105 outline-none"
         >
           <img 
             src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 

@@ -162,6 +162,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
   }, [isOpen]);
 
   const [agreedTerms, setAgreedTerms] = useState(true);
+  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
 
@@ -169,6 +170,17 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (showPrivacyModal) setShowPrivacyModal(false);
+        else onClose && onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPrivacyModal, onClose]);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -198,13 +210,12 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
       if (res && res.success) {
         setSuccessMsg(lang === 'bn' ? 'লগইন সফল হয়েছে! স্বাগতম।' : 'Login successful! Welcome.');
         
-        // Exact User Request: Remember Number and Password Persistence
         if (typeof window !== 'undefined') {
           if (rememberPassword) {
             localStorage.setItem('royalclub_remember_me', 'true');
             localStorage.setItem('royalclub_remembered_phone', identifier);
-            localStorage.setItem('royalclub_remembered_password', loginPassword);
             localStorage.setItem('royalclub_remember_user', cleanPhone || identifier);
+            localStorage.removeItem('royalclub_remembered_password');
           } else {
             localStorage.setItem('royalclub_remember_me', 'false');
             localStorage.removeItem('royalclub_remembered_phone');
@@ -332,15 +343,24 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
 
       {/* 2. Red-to-Blue Gradient Banner Card (Screenshot 1 1:1 Match) */}
       <div className="bg-gradient-to-r from-[#F03848] to-[#1E6DEB] px-5 py-4 text-white relative shadow-md shrink-0">
-        <h2 className="text-[22px] font-black tracking-tight text-white font-sans">
+        <button
+          type="button"
+          onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
+          title="Live Customer Service"
+          aria-label="Live Customer Service"
+          className="absolute top-3.5 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 flex items-center justify-center shadow-md cursor-pointer transition active:scale-95"
+        >
+          <span className="text-base leading-none">🎧</span>
+        </button>
+        <h2 className="text-[22px] font-black tracking-tight text-white font-sans pr-10">
           {activeTab === 'login' 
             ? (lang === 'bn' ? 'লগইন' : 'Log in') 
             : (lang === 'bn' ? 'রেজিস্ট্রেশন' : 'Register')}
         </h2>
-        <p className="text-[12px] text-white/95 leading-normal mt-1 font-medium font-sans">
+        <p className="text-[12px] text-white/95 leading-normal mt-1 font-medium font-sans pr-10">
           {activeTab === 'login' 
             ? (lang === 'bn' ? 'আপনার ফোন নম্বর বা ইমেইল দিয়ে লগইন করুন' : 'Please log in with your phone number or email') 
-            : (lang === 'bn' ? 'মোবাইল নম্বর দিয়ে বিনামূল্যে একাউন্ট খুলুন' : 'Please register by phone number or email')}
+            : (lang === 'bn' ? 'মোবাইল নম্বর দিয়ে বিনামূল্যে একাউন্ট খুলুন' : 'Please register with your phone number')}
         </p>
         {activeTab === 'login' && (
           <p className="text-[10.5px] text-white/80 leading-normal mt-1 font-normal font-sans">
@@ -388,7 +408,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
       )}
 
       {/* 4. Form Body Container */}
-      <div className="p-4 sm:p-5 flex-1 overflow-y-auto space-y-4 bg-[#0b102b]">
+      <div className="p-4 sm:p-5 pb-24 flex-1 overflow-y-auto space-y-4 bg-[#0b102b]">
         
         {/* Error & Success Feedback */}
         {errorMsg && (
@@ -551,10 +571,18 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                 <span>{lang === 'bn' ? 'ফোন নম্বর' : 'Phone number'}</span>
               </label>
               <div className="flex items-center space-x-2">
-                <div className="h-[48px] px-3.5 bg-[#1C254A] border border-[#2A3764] rounded-xl flex items-center space-x-1.5 text-xs font-sans font-bold text-white shrink-0 cursor-pointer shadow-xs">
-                  <span>+880</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                </div>
+                <select
+                  aria-label="Country code"
+                  value={countryCode}
+                  onChange={e => setCountryCode(e.target.value)}
+                  className="h-[48px] px-2.5 bg-[#1C254A] border border-[#2A3764] focus:border-[#3882FA] rounded-xl text-xs font-sans font-bold text-white shrink-0 cursor-pointer shadow-xs outline-none"
+                >
+                  <option value="+880">+880 (BD)</option>
+                  <option value="+91">+91 (IN)</option>
+                  <option value="+971">+971 (AE)</option>
+                  <option value="+44">+44 (UK)</option>
+                  <option value="+1">+1 (US)</option>
+                </select>
                 <div className="flex-1 h-[48px] bg-[#1C254A] border border-[#2A3764] focus-within:border-[#3882FA] rounded-xl flex items-center px-4 shadow-xs transition">
                   <input 
                     type="tel"
@@ -651,9 +679,17 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                 </div>
                 <span>
                   {lang === 'bn' ? 'আমি পড়েছি এবং সম্মত ' : 'I have read and agree '}
-                  <span className="text-[#FF334B] font-bold">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setShowPrivacyModal(true);
+                    }}
+                    className="text-[#FF334B] font-bold hover:underline cursor-pointer"
+                  >
                     {lang === 'bn' ? '【প্রাইভেসি পলিসি】' : '【Privacy Agreement】'}
-                  </span>
+                  </button>
                 </span>
               </label>
             </div>
@@ -690,22 +726,63 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
 
       </div>
 
-      {/* Floating Customer Service Bot (APK Screenshot 1 Match) */}
-      <div 
-        onClick={() => window.open('https://t.me/ROYALCLUB_Support', '_blank')}
-        className="fixed bottom-6 right-5 sm:right-[max(1.25rem,calc(50%-210px+1.25rem))] z-[70] cursor-pointer active:scale-95 transition drop-shadow-2xl"
-        title="Live Customer Service"
-      >
-        <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-400 p-0.5 shadow-lg shadow-blue-500/40">
-          <div className="w-full h-full rounded-full bg-[#0d1430] flex items-center justify-center overflow-hidden">
-            <img 
-              src="/assets/official_khelv/icon_sevice-CTlFP_dx.png" 
-              alt="Live Support" 
-              className="w-11 h-11 object-contain drop-shadow" 
-            />
+      {/* Privacy Agreement Modal */}
+      {showPrivacyModal && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowPrivacyModal(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-[#121835] border border-[#2A3764] rounded-2xl p-5 text-white space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <h3 className="font-black text-sm text-amber-300">
+                {lang === 'bn' ? 'প্রাইভেসি পলিসি ও শর্তাবলী' : 'Privacy Agreement'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPrivacyModal(false)}
+                className="text-slate-400 hover:text-white cursor-pointer text-sm font-bold px-1"
+              >
+                ×
+              </button>
+            </div>
+            <div className="text-xs text-slate-300 leading-relaxed space-y-2 max-h-60 overflow-y-auto">
+              <p>
+                {lang === 'bn'
+                  ? '১. আপনার ফোন নম্বর এবং অ্যাকাউন্ট তথ্য কেবলমাত্র অ্যাকাউন্ট যাচাই ও নিরাপদ লেনদেনের জন্য ব্যবহৃত হয়।'
+                  : '1. Your phone number and account details are used solely for account verification and transaction security.'}
+              </p>
+              <p>
+                {lang === 'bn'
+                  ? '২. প্রতি ব্যক্তি/ডিভাইসে একটি মাত্র অ্যাকাউন্ট অনুমোদিত। ডুপ্লিকেট বা প্রতারণামূলক অ্যাকাউন্ট স্থগিত করা হতে পারে।'
+                  : '2. Only one account per person/device is allowed. Duplicate or abusive accounts may be suspended.'}
+              </p>
+              <p>
+                {lang === 'bn'
+                  ? '৩. বোনাস ও উইথড্রয়ালের জন্য প্ল্যাটফর্মের টার্নওভার নীতিমালা প্রযোজ্য।'
+                  : '3. Standard turnover requirements apply to promotional bonuses and withdrawals.'}
+              </p>
+              <p>
+                {lang === 'bn'
+                  ? '৪. শুধুমাত্র ১৮ বছর বা তদূর্ধ্ব ব্যবহারকারীরাই এই প্ল্যাটফর্ম ব্যবহার করতে পারবেন।'
+                  : '4. You must be 18 years or older to register and participate.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setAgreedTerms(true);
+                setShowPrivacyModal(false);
+              }}
+              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F03541] to-[#2268E6] font-bold text-xs cursor-pointer"
+            >
+              {lang === 'bn' ? 'আমি সম্মত / বন্ধ করুন' : 'I Agree / Close'}
+            </button>
           </div>
         </div>
-      </div>
+      )}
 
       {/* 5. Authentic KhelV Loading Spinner Animation (Image 1 Exact Match) */}
       {isLoading && (

@@ -13,30 +13,14 @@ import WalletLedger from './components/WalletLedger';
 import AdminDashboard from './components/AdminDashboard';
 
 // Games & Modals
-import AviatorGame from './components/games/AviatorGame';
-import FortuneGemsGame from './components/games/FortuneGemsGame';
-import FortuneGems3Game from './components/games/FortuneGems3Game';
-import GoldenEmpireGame from './components/games/GoldenEmpireGame';
-import SuperAceGame from './components/games/SuperAceGame';
-import SuperAceDeluxeGame from './components/games/SuperAceDeluxeGame';
-import JackpotFishingGame from './components/games/JackpotFishingGame';
-import MoneyComingGame from './components/games/MoneyComingGame';
-import MinesGame from './components/games/MinesGame';
-import Crazy777Game from './components/games/Crazy777Game';
-import SevenUpDownGame from './components/games/SevenUpDownGame';
-import FortuneOxGame from './components/games/FortuneOxGame';
-import BoxingKingGame from './components/games/BoxingKingGame';
 import K3LotteryGame from './components/games/K3LotteryGame';
 import FiveDLotteryGame from './components/games/FiveDLotteryGame';
 import PlinkoGame from './components/games/PlinkoGame';
-import LimboGame from './components/games/LimboGame';
 import ChickenRoadGame from './components/games/ChickenRoadGame';
 import MoneyWheelGame from './components/games/MoneyWheelGame';
 import TierXGame from './components/games/TierXGame';
 import MotoRacingGame from './components/games/MotoRacingGame';
 import JellyGame from './components/games/JellyGame';
-import GatesOfOlympusGame from './components/games/GatesOfOlympusGame';
-import SweetBonanzaGame from './components/games/SweetBonanzaGame';
 import CrazyTimeGame from './components/games/CrazyTimeGame';
 import MahjongWaysGame from './components/games/MahjongWaysGame';
 import WinGoGame from './components/WinGoGame';
@@ -115,6 +99,11 @@ function AppContent() {
     return true;
   });
   const [toast, setToast] = useState({ show: false, message: '' });
+
+  const showToast = (msg) => {
+    setToast({ show: true, message: String(msg) });
+    setTimeout(() => setToast({ show: false, message: '' }), 3500);
+  };
 
   // Unified Auth Trigger: Navigates directly to authentic Login / Register screen
   const handleOpenAuth = (tab = 'login') => {
@@ -702,82 +691,104 @@ function AppContent() {
           <UniversalSlotEngine gameId={activeGame} onClose={handleCloseGame} />
         )}
 
-        {/* Activity & Utility Modals */}
-        <LuckyWheelModal 
-          isOpen={isWheelOpen} 
-          onClose={() => setIsWheelOpen(false)} 
-          onOpenAuth={(tab = 'login') => {
-            setAuthTab(tab);
-            setIsAuthOpen(true);
-          }}
-        />
-        <AttendanceModal 
-          isOpen={isAttendanceOpen} 
-          onClose={() => setIsAttendanceOpen(false)} 
-          onOpenAuth={() => {
-            setAuthTab('login');
-            setIsAuthOpen(true);
-          }}
-        />
-        <GiftCodeModal 
-          isOpen={isGiftOpen} 
-          onClose={() => setIsGiftOpen(false)} 
-        />
-        <AuthModal 
-          isOpen={isAuthOpen} 
-          initialTab={authTab}
-          onClose={handleCloseAuth} 
-        />
-        <FairnessModal 
-          isOpen={isFairnessOpen} 
-          onClose={() => setIsFairnessOpen(false)} 
-        />
-        <PartnerRewardsModal
-          isOpen={isPartnerRewardOpen}
-          onClose={() => setIsPartnerRewardOpen(false)}
-        />
-        <UsdtBonusModal
-          isOpen={isUsdtBonusOpen}
-          onClose={() => setIsUsdtBonusOpen(false)}
-        />
-        <GuestRewardModal
-          isOpen={isGuestRewardOpen}
-          onClose={() => {
-            setIsGuestRewardOpen(false);
-            sessionStorage.setItem('royalclub_guest_reward_dismissed', 'true');
-          }}
-          onOpenLogin={() => {
-            setIsGuestRewardOpen(false);
-            sessionStorage.setItem('royalclub_guest_reward_dismissed', 'true');
-            setAuthTab('login');
-            setIsAuthOpen(true);
-          }}
-        />
+        {/* Activity & Utility Modals (Conditionally mounted to guarantee valid React Hook order) */}
+        {isWheelOpen && (
+          <LuckyWheelModal 
+            isOpen={isWheelOpen} 
+            onClose={() => setIsWheelOpen(false)} 
+            onOpenAuth={(tab = 'login') => {
+              setAuthTab(tab);
+              setIsAuthOpen(true);
+            }}
+          />
+        )}
+        {isAttendanceOpen && (
+          <AttendanceModal 
+            isOpen={isAttendanceOpen} 
+            onClose={() => setIsAttendanceOpen(false)} 
+            onOpenAuth={() => {
+              setAuthTab('login');
+              setIsAuthOpen(true);
+            }}
+          />
+        )}
+        {isGiftOpen && (
+          <GiftCodeModal 
+            isOpen={isGiftOpen} 
+            onClose={() => setIsGiftOpen(false)} 
+          />
+        )}
+        {isAuthOpen && (
+          <AuthModal 
+            isOpen={isAuthOpen} 
+            initialTab={authTab}
+            onClose={handleCloseAuth} 
+          />
+        )}
+        {isFairnessOpen && (
+          <FairnessModal 
+            isOpen={isFairnessOpen} 
+            onClose={() => setIsFairnessOpen(false)} 
+          />
+        )}
+        {isPartnerRewardOpen && (
+          <PartnerRewardsModal
+            isOpen={isPartnerRewardOpen}
+            onClose={() => setIsPartnerRewardOpen(false)}
+          />
+        )}
+        {isUsdtBonusOpen && (
+          <UsdtBonusModal
+            isOpen={isUsdtBonusOpen}
+            onClose={() => setIsUsdtBonusOpen(false)}
+          />
+        )}
+        {isGuestRewardOpen && (
+          <GuestRewardModal
+            isOpen={isGuestRewardOpen}
+            onClose={() => {
+              setIsGuestRewardOpen(false);
+              sessionStorage.setItem('royalclub_guest_reward_dismissed', 'true');
+            }}
+            onOpenLogin={() => {
+              setIsGuestRewardOpen(false);
+              sessionStorage.setItem('royalclub_guest_reward_dismissed', 'true');
+              setAuthTab('login');
+              setIsAuthOpen(true);
+            }}
+          />
+        )}
 
         {/* 1:1 KhelV / DKWin Promotional Popups (Photos 1, 2, 3 in BDT ৳ Currency) */}
-        <PromoPopupsModal
-          isOpen={promoModal.isOpen}
-          type={promoModal.type}
-          onClose={() => setPromoModal(prev => ({ ...prev, isOpen: false }))}
-          onNavigate={(tab) => setActiveTab(tab)}
-        />
+        {promoModal.isOpen && (
+          <PromoPopupsModal
+            isOpen={promoModal.isOpen}
+            type={promoModal.type}
+            onClose={() => setPromoModal(prev => ({ ...prev, isOpen: false }))}
+            onNavigate={(tab) => setActiveTab(tab)}
+          />
+        )}
 
         {/* Deposit Required Modal: Gate for registered users with no approved deposit */}
-        <DepositRequiredModal
-          isOpen={isDepositRequiredOpen}
-          onClose={() => setIsDepositRequiredOpen(false)}
-          onOpenDeposit={() => {
-            setIsDepositRequiredOpen(false);
-            handleSelectTab('deposit');
-          }}
-          userBalance={user?.balance || 0}
-        />
+        {isDepositRequiredOpen && (
+          <DepositRequiredModal
+            isOpen={isDepositRequiredOpen}
+            onClose={() => setIsDepositRequiredOpen(false)}
+            onOpenDeposit={() => {
+              setIsDepositRequiredOpen(false);
+              handleSelectTab('deposit');
+            }}
+            userBalance={user?.balance || 0}
+          />
+        )}
 
         {/* 1:1 KhelV VIP Club Level Modal */}
-        <VipModal
-          isOpen={isVipOpen}
-          onClose={() => setIsVipOpen(false)}
-        />
+        {isVipOpen && (
+          <VipModal
+            isOpen={isVipOpen}
+            onClose={() => setIsVipOpen(false)}
+          />
+        )}
 
         {/* 1-Time Security & Anti-Fraud Spam Warning Modal */}
         <SecurityWarningModal />

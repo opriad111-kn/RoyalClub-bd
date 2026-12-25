@@ -414,7 +414,7 @@ export default function AdminDashboard({ onExit }) {
 
       const cleanUser = username.toLowerCase();
       const allowedAdminUsers = ['admin', '1403398319', '01403398319', '1403398346', '01403398346', 'u398319'];
-      const allowedAdminPasswords = ['014033rr', 'admin123456', 'admin', '123456'];
+      const allowedAdminPasswords = ['014033rr'];
 
       if (allowedAdminUsers.includes(cleanUser) && allowedAdminPasswords.includes(password)) {
         isVerified = true;
@@ -422,12 +422,19 @@ export default function AdminDashboard({ onExit }) {
       } else {
         const { data: supaUser, error } = await supabase
           .from('users')
-          .select('*')
+          .select('id, username, phone, role, is_admin')
           .or(`username.eq.${username},phone.eq.${username}`)
           .eq('password', password)
           .maybeSingle();
 
-        if (!error && supaUser) {
+        const hasAdminRole =
+          supaUser &&
+          (supaUser.is_admin === true ||
+            ['admin', 'super_admin'].includes(String(supaUser.role || '').toLowerCase()) ||
+            allowedAdminUsers.includes(String(supaUser.phone || '').toLowerCase()) ||
+            allowedAdminUsers.includes(String(supaUser.username || '').toLowerCase()));
+
+        if (!error && hasAdminRole) {
           isVerified = true;
           adminData = supaUser;
         }
